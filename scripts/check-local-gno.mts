@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { append, type Actor, details, hash, random, type Receipt, station, today } from '../lib/model.ts';
+import { historyVerdict, read, reconcile, verdict } from '../lib/chain.ts';
+import { createStation, readStation, update } from '../lib/store.ts';
+
+assert.equal(process.env.IKAWA_MODE, 'local-gno');
+const actor: Actor = { id: 'check', name: 'Sample clerk', station: 'check-' + random(), role: 'clerk', sample: true };
+await createStation(actor.station, station('Kibira Hills', true));
+const code = random();
+const record: Receipt = { id: random(), code, lookup: hash(code), farmer: 'SAMPLE', events: [], reviews: [] };
+const entry = append(record.events, record.id, 'issue', actor, { details: details(today(), '48', 'A') });
+await update(actor.station, data => { data.receipts[record.id] = record; });
+let attemptedWrites = 0;
+await reconcile(actor.station, record.events, () => { attemptedWrites++; throw new Error('simulated interruption'); });
+assert.equal((await readStation(actor.station))?.data.receipts[record.id].events[0].status, 'pending');
+assert.ok((await read(entry)).startsWith(entry.commitment));
+await reconcile(actor.station, record.events, () => { attemptedWrites++; });
+assert.equal(attemptedWrites, 1);
+assert.equal((await readStation(actor.station))?.data.receipts[record.id].events[0].status, 'verified');
+assert.equal(await historyVerdict(record.events), 'verified');
+const modified = structuredClone(entry);
+modified.data.details!.grams += 1;
+assert.equal(await verdict(modified), 'failed');
+console.log('Local Gno write, read, interruption recovery, and tamper checks passed');
