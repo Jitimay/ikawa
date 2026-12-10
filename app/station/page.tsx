@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { copy } from '../../lib/copy';
 import { current, random } from '../../lib/model';
-import { activeActor } from '../../lib/session';
+import { activeActor, sampleEnabled } from '../../lib/session';
 import { mode, readStation } from '../../lib/store';
-import { groupLot, login, logout, recordDelivery } from '../actions';
+import { groupLot, login, logout, recordDelivery, startDemo } from '../actions';
 import { Submit } from '../client';
 import { DeliveryFields, Notice, StaffNav, type Query } from '../ui';
 
@@ -11,12 +11,12 @@ export default async function StationPage({ searchParams }: Query) {
   const { t, kg } = await copy();
   const actor = await activeActor('clerk');
   const notice = (await searchParams).notice;
-  if (!actor) return <section className="fill"><h1>{t('staff')}</h1><Notice t={t} notice={notice} />
-    {mode() === 'testnet' ? <form className="card" action={login}>
+  if (!actor) return <section className="fill"><h1>{t('staffAccess')}</h1><Notice t={t} notice={notice} />
+    {mode() === 'testnet' ? <><p>{t('staffAccessHelp')}</p><form className="card" action={login}>
       <label>{t('email')}<input name="email" type="email" autoComplete="username" required /></label>
       <label>{t('password')}<input name="password" type="password" autoComplete="current-password" required /></label>
       <Submit busy={t('wait')}>{t('login')}</Submit>
-    </form> : <Link href="/">{t('demo')}</Link>}
+    </form>{sampleEnabled() && <form className="secondary" action={startDemo}><p>{t('sampleAccessHelp')}</p><Submit busy={t('wait')}>{t('demo')}</Submit></form>}</> : <Link href="/">{t('demo')}</Link>}
   </section>;
   const station = (await readStation(actor.station))?.data;
   if (!station) return <h1>{t('missing')}</h1>;

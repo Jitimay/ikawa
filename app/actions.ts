@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { InputError, fixture, random, requireValue, sampleStation, station, today } from '../lib/model';
-import { mode, createStation, limit, readStation, supabase } from '../lib/store';
+import { mode, createStation, limit, readStation, sampleStationId, supabase } from '../lib/store';
 import { issue, lookup, dispute, resolve, payment, createLot, addMilestone } from '../lib/ledger';
 import { clientBucket, cookieOptions, sampleEnabled, staff } from '../lib/session';
 import { reconcile } from '../lib/chain';
@@ -38,7 +38,7 @@ export async function startDemo() {
     requireValue(await limit('demo', await clientBucket(), 8, 3600), 'limited');
     const key = random();
     const jar = await cookies();
-    await createStation('sample-' + key, station(sampleStation, true));
+    await createStation(sampleStationId(key), station(sampleStation, true));
     jar.set('ikawa_sample', key, cookieOptions(86400));
     jar.set('ikawa_context', 'sample', cookieOptions(86400));
     return '/station';

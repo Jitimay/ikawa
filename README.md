@@ -6,6 +6,8 @@ The starter station, **Kibira Hills**, and its records are fictional. Kirundi is
 
 ## Run the demo
 
+Open the [live judge demo](https://ikawa-iota.vercel.app) and select **Try Ikawa** to create an Onyx-backed sample workspace. The browser test issued a 48 kg receipt and corrected it to 50 kg. [View the correction commitment on Onyx](https://onyx.testnets.gno.land/r/g1mrc97vh3klwgf0pcszmwz44vegyrpa79q0ncyg/ledger:8b03b1a73190688f2b78454633a1bae9).
+
 Use Node.js 24 or later.
 
 ```sh
@@ -13,9 +15,9 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Choose **Try the demo**, then **Record sample 48 kg**. Each demo start creates a separate sample station workspace. Clerk and manager roles are available inside that workspace. Use the **Print receipt** button to print or save the receipt, and the **Check a receipt** link beneath it to open the farmer view in another tab. The [demo script](DEMO.md) covers the full sequence.
+Open [localhost:3000](http://localhost:3000). Choose **Try Ikawa**, then **Record sample 48 kg**. Each demo start creates a separate sample station workspace. Clerk and manager roles are available inside that workspace. Use the **Print receipt** button to print or save the receipt, and the **Check a receipt** link beneath it to open the farmer view in another tab. The [demo script](DEMO.md) covers the full sequence.
 
-The default app keeps sample data in `.data/ikawa.sqlite` and displays **Local demo · simulated ledger**. For a physical phone, bind Next to your LAN interface and set `IKAWA_ORIGIN` to the reachable URL before starting. Paper receipts carry the delivery details and a lookup code that a station clerk can use to retrieve a current copy.
+The default app keeps sample data in `.data/ikawa.sqlite` and displays **Local simulated ledger**. For a physical phone, bind Next to your LAN interface and set `IKAWA_ORIGIN` to the reachable URL before starting. Paper receipts carry the delivery details and a lookup code that a station clerk can use to retrieve a current copy.
 
 ### Prove the local Gno workflow
 
@@ -67,11 +69,24 @@ export IKAWA_MODE=local-gno IKAWA_SQLITE=.data/local-gno.sqlite
 npm run dev
 ```
 
-The app displays **Local demo · Gno chain**. A receipt displays **Verified on Gno** after the local realm returns matching commitments. Start a fresh sample workspace after resetting the in-memory devnet.
+The app displays **Local Gno chain**. A receipt displays **Verified on Gno** after the local realm returns matching commitments. Start a fresh sample workspace after resetting the in-memory devnet.
+
+## Host a simulated demo on Vercel
+
+Use this configuration to host a sample deployment with simulated verification. It uses Supabase for persistent receipts and displays **Online simulated ledger**. Apply both migrations under [supabase/migrations](supabase/migrations) to a dedicated Supabase project. Set these Vercel production environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `IKAWA_MODE` | `hosted-demo` |
+| `IKAWA_ORIGIN` | Optional override for the public HTTPS origin used by receipt and lot QR codes. Defaults to the Vercel production domain. |
+| `SUPABASE_URL` | The dedicated Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key, stored as a server-side secret |
+
+Browser visitors can select **Try Ikawa** to receive an isolated sample workspace. The Onyx-backed configuration follows the testnet instructions below.
 
 ## Testnet deployment
 
-The local Gno deployment has been verified. Public deployment is pending a funded Onyx publisher and signer, a Supabase project, and a Node host configured for Ikawa Ledger. The Onyx faucet requires hCaptcha.
+The [Ikawa Ledger realm on Onyx](https://onyx.testnets.gno.land/r/g1mrc97vh3klwgf0pcszmwz44vegyrpa79q0ncyg/ledger) has accepted a signed test commitment. The [signed test commitment](https://onyx.testnets.gno.land/r/g1mrc97vh3klwgf0pcszmwz44vegyrpa79q0ncyg/ledger:0406b14bb605b63b455e174e713e9410) is readable in the public explorer.
 
 The organizer requires a working Gno.land testnet deployment. Official Gno documentation and the Onyx RPC identify the current network as **Onyx**, chain ID `onyx-1`. The DoraHacks event page did not load during verification. Confirm the current organizer rules and video limit before submitting. [Organizer listing](https://www.eventbrite.com/e/gnome-tavern-hackathon-gnoland-tickets-2005249519292) · [DoraHacks event](https://dorahacks.io/hackathon/gnome-tavern/detail) · [Gno networks](https://docs.gno.land/resources/gnoland-networks/)
 
@@ -84,23 +99,25 @@ The organizer requires a working Gno.land testnet deployment. Official Gno docum
    export GNO_RPC=https://rpc.onyx.testnets.gno.land:443
    export GNO_PUBLISHER=g1_REPLACE_WITH_PUBLISHER_ADDRESS
    export GNO_SIGNER_ADDRESS=g1_REPLACE_WITH_SIGNER_ADDRESS
-   export GNO_REALM="gno.land/r/$GNO_PUBLISHER/ikawa_ledger"
+   export GNO_REALM="gno.land/r/$GNO_PUBLISHER/ledger"
    gnokey query -remote "$GNO_RPC" "bank/balances/$GNO_PUBLISHER"
    gnokey query -remote "$GNO_RPC" "bank/balances/$GNO_SIGNER_ADDRESS"
    ./scripts/stage-realm.sh "$GNO_PUBLISHER" "$GNO_REALM" .data/ledger-onyx
    gnokey maketx addpkg -remote "$GNO_RPC" -chainid "$GNO_CHAIN_ID" \
      -pkgpath "$GNO_REALM" -pkgdir .data/ledger-onyx \
-     -gas-wanted 5000000 -gas-fee 5000ugnot ikawa-publisher
+     -gas-wanted 7000000 -gas-fee 10000ugnot ikawa-publisher
    gnokey maketx call -remote "$GNO_RPC" -chainid "$GNO_CHAIN_ID" \
      -pkgpath "$GNO_REALM" -func SetSigner -args "$GNO_SIGNER_ADDRESS" \
-     -gas-wanted 3500000 -gas-fee 5000ugnot ikawa-publisher
+     -gas-wanted 6000000 -gas-fee 10000ugnot ikawa-publisher
    ```
 
-   Use the fee and gas reported by simulation if the tested network requires different values. The realm URL after deployment is `https://onyx.testnets.gno.land/r/<publisher-address>/ikawa_ledger`.
+   Use the fee and gas reported by simulation if the tested network requires different values. The realm URL after deployment is `https://onyx.testnets.gno.land/r/<publisher-address>/ledger`.
 
 3. In a dedicated Supabase project, run `supabase link --project-ref <project-ref>` and `supabase db push`. Create clerk and manager users through the Auth dashboard, disable public signups, then populate memberships using [station.sql](supabase/station.sql). For a standalone hackathon demo you can enable isolated sample sessions with `IKAWA_ALLOW_SAMPLE=1`.
 4. Copy [.env.example](.env.example) on the server and set `IKAWA_MODE=testnet`, the Supabase settings, the deployed realm and RPC, `GNO_SIGNER=ikawa-signer`, and its password. Install `gnokey` on the app host and configure its keybase with `GNO_HOME`. Use a protected runtime environment or secret manager. Keep the keybase and secrets out of build inputs and source control.
-5. On a persistent Node host behind an HTTPS reverse proxy, set `IKAWA_ORIGIN` to the public origin. Run `npm ci && npm run build`, then `npm run start -- --hostname 127.0.0.1 --port 3000`. For per-IP rate limiting, configure an IP header that the proxy sets and overwrites, then set `IKAWA_CLIENT_IP_HEADER` to its name. By default the app uses a shared rate bucket. Turn off request-body and cookie logging at the proxy.
+5. For Vercel, set these variables on the Production environment. Store `GNO_PASSWORD` and `GNO_SIGNER_ARMOR_BASE64` as sensitive values. Export only the dedicated testnet signer with `gnokey export` and use the same password for the export and for `GNO_PASSWORD`. Base64-encode the encrypted export before setting the environment variable. The Vercel build installs the pinned, checksum-verified CLI, and the server imports the signing key into its private temporary filesystem. Set `IKAWA_ALLOW_SAMPLE=1` for judges. Existing simulated sample receipts stay readable with their simulation label. Select **Try Ikawa** again for a new Onyx-backed sample workspace.
+
+   On a persistent Node host behind an HTTPS reverse proxy, set `IKAWA_ORIGIN` to the public origin. Run `npm ci && npm run build`, then `npm run start -- --hostname 127.0.0.1 --port 3000`. For per-IP rate limiting, configure an IP header that the proxy sets and overwrites, then set `IKAWA_CLIENT_IP_HEADER` to its name. By default the app uses a shared rate bucket. Turn off request-body and cookie logging at the proxy.
 6. Run the [demo](DEMO.md) against the deployed URL. Verify the original and correction on the same receipt and load the public lot in a separate browser profile. Capture the public app and realm URLs for the submission.
 
 ## Roles and data

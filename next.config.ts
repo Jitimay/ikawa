@@ -1,10 +1,11 @@
 import type { NextConfig } from 'next';
 
-if (!['local', 'local-gno', 'testnet'].includes(process.env.IKAWA_MODE ?? 'local')) {
-  throw new Error('Set IKAWA_MODE to local, local-gno, or testnet');
+if (!['local', 'local-gno', 'hosted-demo', 'testnet'].includes(process.env.IKAWA_MODE ?? 'local')) {
+  throw new Error('Set IKAWA_MODE to local, local-gno, hosted-demo, or testnet');
 }
 
 const config: NextConfig = {
+  outputFileTracingIncludes: { '/*': ['./.ikawa-bin/gnokey'] },
   serverExternalPackages: ['qrcode'],
   poweredByHeader: false,
   async headers() {

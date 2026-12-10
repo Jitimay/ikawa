@@ -1,16 +1,16 @@
 import { copy } from '../lib/copy';
 import { current, type Receipt } from '../lib/model';
 import { Print } from './client';
-import { origin, QR, Verification } from './ui';
+import { origin, QR, Trust, Verification } from './ui';
 
-export async function ReceiptView({ receipt, station, sample }: { receipt: Receipt; station: string; sample: boolean }) {
+export async function ReceiptView({ receipt, station, sample, legacyDemo = false }: { receipt: Receipt; station: string; sample: boolean; legacyDemo?: boolean }) {
   const { t, kg, time } = await copy();
   const details = current(receipt);
   const paid = receipt.events.filter(event => event.kind === 'paid' || event.kind === 'due').at(-1);
   return <article className="receipt">
     <div className="receipt-head">
       <div><p className="eyebrow">{receipt.events[0].data.station ?? station}{(receipt.events[0].data.sample ?? sample) && <> · {t('sample')}</>}</p>
-        <h1>{t('receipt')}</h1><Verification entries={receipt.events} t={t} /></div>
+        <h1>{t('receipt')}</h1><Verification entries={receipt.events} t={t} legacyDemo={legacyDemo} /></div>
       <div className="no-print"><Print label={t('printed')} /></div>
     </div>
     <section className="current">
@@ -32,7 +32,7 @@ export async function ReceiptView({ receipt, station, sample }: { receipt: Recei
           {event.data.date && <p><time>{event.data.date}</time></p>}
           <p>{t(event.kind === 'correct' ? 'approver' : 'actor')} <strong>{event.actor}</strong></p>
           {event.data.reason && <p>{t('reason')} · {event.data.reason}</p>}
-          <Verification entries={[event]} t={t} single />
+          <Verification entries={[event]} t={t} single legacyDemo={legacyDemo} />
         </li>)}
       </ol>
       {receipt.reviews.length > 0 && <div><h3>{t('reviews')}</h3>
@@ -41,6 +41,6 @@ export async function ReceiptView({ receipt, station, sample }: { receipt: Recei
             {review.state === 'rejected' && review.actor && <> · {review.actor}</>}{review.state === 'rejected' && review.reason && <> · {review.reason}</>}
           </li>)}</ul></div>}
     </section>
-    <p className="trust">{t('trust')}</p>
+    <Trust t={t} legacyDemo={legacyDemo} />
   </article>;
 }

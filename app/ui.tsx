@@ -2,7 +2,7 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import type { Key, T } from '../lib/copy';
 import { grades, today, type Details, type Entry } from '../lib/model';
-import { historyVerdict, verdict } from '../lib/chain';
+import { chainEnabled, historyVerdict, onyxCommitmentUrl, verdict } from '../lib/chain';
 
 export type Query = { searchParams: Promise<{ notice?: string }> };
 export type ById = Query & { params: Promise<{ id: string }> };
@@ -26,14 +26,22 @@ export function DeliveryFields({ t, entry, kg }: { t: T; entry?: Details; kg?: s
   </div>;
 }
 
-export async function Verification({ entries, t, single = false }: { entries: Entry[]; t: T; single?: boolean }) {
-  const status = single && entries.length === 1 ? await verdict(entries[0]) : await historyVerdict(entries);
-  return <span className="status" data-status={status} role="status">{t(status)}</span>;
+export async function Verification({ entries, t, single = false, legacyDemo = false }: {
+  entries: Entry[]; t: T; single?: boolean; legacyDemo?: boolean;
+}) {
+  const status = single && entries.length === 1 ? await verdict(entries[0], legacyDemo) : await historyVerdict(entries, legacyDemo);
+  const commitmentUrl = single && status === 'verified' ? onyxCommitmentUrl(entries[0].id) : undefined;
+  return <>
+    <span className="status" data-status={status} role="status">{t(status)}</span>
+    {commitmentUrl && <p className="no-print"><a href={commitmentUrl}>{t('viewCommitment')}</a></p>}
+  </>;
 }
 
-export function origin() {
-  return process.env.IKAWA_ORIGIN || 'http://localhost:3000';
+export function Trust({ t, legacyDemo = false }: { t: T; legacyDemo?: boolean }) {
+  return <p className="trust">{t(chainEnabled() && !legacyDemo ? 'trust' : 'trustSimulation')}</p>;
 }
+
+export { origin } from '../lib/origin';
 
 export async function QR({ url, label }: { url: string; label: string }) {
   const src = await QRCode.toDataURL(url, { errorCorrectionLevel: 'M', width: 156, margin: 3 });

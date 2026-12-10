@@ -9,7 +9,8 @@ export const metadata: Metadata = { title: 'Ikawa Ledger' };
 
 export default async function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { lang, t } = await copy();
-  const label = mode() === 'testnet' ? 'testnet' : mode() === 'local-gno' ? 'localGno' : 'local';
+  const modes = { local: 'local', 'local-gno': 'localGno', 'hosted-demo': 'hostedDemo', testnet: 'testnet' } as const;
+  const label = modes[mode() as keyof typeof modes];
   return <html lang={lang}><body>
     <a href="#main" className="skip">{t('skip')}</a>
     <header className="site-header no-print">

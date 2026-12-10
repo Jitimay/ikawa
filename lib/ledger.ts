@@ -1,5 +1,5 @@
 import { append, details, dateValue, hash, random, requireValue, type Actor, type Receipt, type Station } from './model.ts';
-import { locate, update } from './store.ts';
+import { isLegacyDemo, locate, update } from './store.ts';
 import { reconcile } from './chain.ts';
 
 function receipt(data: Station, id: string) {
@@ -38,6 +38,7 @@ export async function dispute(code: string, note: string) {
   requireValue(note.length > 0 && note.length <= 600);
   const found = await lookup(code);
   requireValue(found, 'missing');
+  requireValue(!isLegacyDemo(found.row.id), 'forbidden');
   return update(found.row.id, data => {
     const record = receipt(data, found.receipt.id);
     if (record.reviews.some(review => review.state === 'open')) return;

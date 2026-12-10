@@ -6,7 +6,7 @@ Open Ikawa Ledger, switch to English for this script if desired, and be ready to
 
 | Time | Action and narration |
 | --- | --- |
-| 0:00–0:09 | Try the demo, record the sample 48 kg, and open print preview. “At Kibira Hills, a farmer delivers coffee cherries and gets this receipt.” |
+| 0:00–0:09 | Try Ikawa, record the sample 48 kg, and open print preview. “At Kibira Hills, a farmer delivers coffee cherries and gets this receipt.” |
 | 0:09–0:20 | Open the farmer link below the receipt. “The QR code and the paper code open the same receipt.” Enter “Please review the weight” and send. |
 | 0:20–0:37 | In the staff tab, open Manager. Change 48 to 50, enter “Sample reweigh confirmed 50 kg,” and save. |
 | 0:37–0:51 | Refresh the farmer tab. “The same receipt shows 48 kg originally, 50 kg after the correction, and Claudine N. as the approver.” Point to the verification badge and read its actual label. |

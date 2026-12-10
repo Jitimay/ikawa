@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.vercel/
+.data/
+.next/
+node_modules/
+supabase/.temp/
+__pycache__/
+*.tsbuildinfo
+.ikawa-bin/

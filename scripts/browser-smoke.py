@@ -59,7 +59,8 @@ def wait_for(*values):
         if all(value in content for value in values):
             return content
         time.sleep(.2)
-    raise AssertionError(f'UI did not show {values} on {execute("return location.pathname")}')
+    statuses = execute('return [...document.querySelectorAll("[data-status]")].map(el => el.dataset.status)')
+    raise AssertionError(f'UI did not show {values} on {execute("return location.pathname")}. Verification: {statuses}')
 
 
 def set_value(name, value):
@@ -74,7 +75,7 @@ try:
     wait_for('Inyemezabwishu')
     click('English')
     wait_for('Your coffee delivery receipt')
-    click('Try the demo')
+    click('Try Ikawa')
     wait_for('Kibira Hills', 'Record sample 48 kg')
     click('Record sample 48 kg')
     expected = os.environ.get('IKAWA_EXPECT_VERIFIED', 'Verified in simulation')
@@ -128,6 +129,14 @@ try:
     go('/receipt')
     wait_for('48 kg', '50 kg', 'Approved by Claudine N.', 'Sample reweigh', expected)
     assert 'PRIVATE_REVIEW_48' not in text() and 'Verification failed' not in text()
+    if os.environ.get('IKAWA_EXPECT_ONYX') == '1':
+        proof_url = execute("""
+          const entry = [...document.querySelectorAll('ol.timeline li')].find(li => li.innerText.includes('Correction'));
+          return entry?.querySelector('a')?.href;
+        """)
+        assert proof_url and re.fullmatch(r'https://onyx\.testnets\.gno\.land/r/g1[a-z0-9]+/ledger:[a-f0-9]{32}', proof_url)
+        proof_html = subprocess.check_output(['curl', '-fsS', '--max-time', '20', proof_url], text=True)
+        assert re.search(r'[0-9a-f]{64}\|[0-9a-f]{32}\|[0-9a-f]{32}\|correct', proof_html)
 
     go(staff_url)
     set_value('kind', 'paid')
@@ -157,10 +166,12 @@ try:
         assert private not in html
 
     go('/')
-    click('Try the demo')
+    click('Try Ikawa')
     wait_for('Record sample 48 kg')
     go(staff_url)
     wait_for('Record not found.')
     print('Mobile receipt, PDF print, code and QR URL lookup, correction, payment, public lot privacy, station scope passed')
+    if os.environ.get('IKAWA_EXPECT_ONYX') == '1':
+        print('Public correction commitment:', proof_url)
 finally:
     request(f'/session/{session}', method='DELETE')

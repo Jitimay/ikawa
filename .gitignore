@@ -7,3 +7,7 @@ node_modules/
 next-env.d.ts
 
 __pycache__/
+.vercel/
+.vercel
+supabase/.temp/
+.ikawa-bin/

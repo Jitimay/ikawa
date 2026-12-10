@@ -6,7 +6,8 @@ At our fictional Kibira Hills station, a clerk records a sample delivery at 48 k
 
 The Gno realm holds an append-only history of salted commitments. The app checks current and previous entries against that history. Private station records stay in the database, and the station supplies the weights, grades, and payment information.
 
-- Repository — add the public URL when authorized and published.
-- Web app — add the verified deployment URL.
-- Gno realm — add the verified Onyx realm URL.
+- [Source repository](https://github.com/Jitimay/ikawa)
+- [Live judge demo](https://ikawa-iota.vercel.app)
+- [Onyx realm](https://onyx.testnets.gno.land/r/g1mrc97vh3klwgf0pcszmwz44vegyrpa79q0ncyg/ledger)
+- [48 kg to 50 kg correction commitment](https://onyx.testnets.gno.land/r/g1mrc97vh3klwgf0pcszmwz44vegyrpa79q0ncyg/ledger:8b03b1a73190688f2b78454633a1bae9)
 - Demo video — record the sample workflow after deployment and add the URL.

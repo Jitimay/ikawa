@@ -1,17 +1,18 @@
 import { cookies, headers } from 'next/headers';
+import { origin } from './origin';
 import { type Actor, requireValue } from './model';
-import { mode, readStation, supabase } from './store';
+import { mode, readStation, sampleStationId, supabase } from './store';
 
 export const sampleEnabled = () => mode() !== 'testnet' || process.env.IKAWA_ALLOW_SAMPLE === '1';
 export const cookieOptions = (maxAge: number) => ({
-  httpOnly: true, secure: process.env.IKAWA_ORIGIN?.startsWith('https:') ?? false, sameSite: 'lax' as const, path: '/', maxAge,
+  httpOnly: true, secure: origin().startsWith('https:'), sameSite: 'lax' as const, path: '/', maxAge,
 });
 
 export async function activeActor(role: 'clerk' | 'manager'): Promise<Actor | undefined> {
   const jar = await cookies();
   const demo = jar.get('ikawa_sample')?.value;
   if (jar.get('ikawa_context')?.value === 'sample' && sampleEnabled() && demo && /^[a-f0-9]{32}$/.test(demo)) {
-    const station = 'sample-' + demo;
+    const station = sampleStationId(demo);
     if (!(await readStation(station))?.data.sample) return;
     return { id: 'sample-' + role, name: role === 'manager' ? 'Claudine N.' : 'Jean N.', role, station, sample: true };
   }
